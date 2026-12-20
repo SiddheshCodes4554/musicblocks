@@ -697,6 +697,12 @@ describe("HarmonyUtils.noteToPitchClass", () => {
         }
     });
 
+    it("parses numeric pitch numbers using A-based convention (matching parseKey)", () => {
+        expect(HarmonyUtils.noteToPitchClass(0)).toBe(9); // A0
+        expect(HarmonyUtils.noteToPitchClass(3)).toBe(0); // C1
+        expect(HarmonyUtils.noteToPitchClass(39)).toBe(0); // C4
+    });
+
     it("returns null for invalid inputs", () => {
         expect(HarmonyUtils.noteToPitchClass(null)).toBeNull();
         expect(HarmonyUtils.noteToPitchClass(undefined)).toBeNull();
@@ -1046,6 +1052,16 @@ describe("HarmonyUtils.romanNumeral", () => {
             const res2 = HarmonyUtils.romanNumeral("261.63Hz", "major", "C major", "261.63Hz");
             expect(res2).not.toBeNull();
             expect(res2.roman).toBe("I");
+        });
+
+        it("handles numeric pitch numbers including 0 (A0) for rootNote and bassNote", () => {
+            const res1 = HarmonyUtils.romanNumeral(0, "major", "A major");
+            expect(res1).not.toBeNull();
+            expect(res1.roman).toBe("I");
+
+            const res2 = HarmonyUtils.romanNumeral(39, "major", "C major", 0);
+            expect(res2).not.toBeNull();
+            expect(res2.roman).toBe("I/A");
         });
     });
 });

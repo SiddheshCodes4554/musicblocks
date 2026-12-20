@@ -452,6 +452,13 @@ const HarmonyUtils = {
         if (!note && note !== 0) {
             return null;
         }
+        if (typeof note === "number") {
+            if (!Number.isFinite(note)) {
+                return null;
+            }
+            // A-based pitch numbering matching Music Blocks' numberToPitch and parseKey (0 = A0, 39 = C4).
+            return (((Math.round(note) + 9) % 12) + 12) % 12;
+        }
         let clean = String(note).trim();
         if (clean.endsWith("Hz")) {
             const freq = parseFloat(clean);
@@ -708,7 +715,7 @@ const HarmonyUtils = {
      */
     romanNumeral(rootNote, chordName, keySignature, bassNote) {
         if (
-            !rootNote ||
+            (rootNote !== 0 && !rootNote) ||
             !chordName ||
             keySignature === null ||
             keySignature === undefined ||
@@ -765,7 +772,7 @@ const HarmonyUtils = {
         let figuredBass = "";
         let slashBass = null;
 
-        if (bassNote) {
+        if (bassNote !== null && bassNote !== undefined && bassNote !== "") {
             const bassPc = HarmonyUtils.noteToPitchClass(bassNote);
             if (bassPc !== null && bassPc !== rootPc) {
                 const bassDelta = (((bassPc - rootPc) % 12) + 12) % 12;
@@ -784,7 +791,24 @@ const HarmonyUtils = {
                     figuredBass = "⁴₂";
                 } else {
                     inversion = -1;
-                    slashBass = String(bassNote).replace(/-?\d+$/, "");
+                    const pitchNames = [
+                        "C",
+                        "C♯",
+                        "D",
+                        "D♯",
+                        "E",
+                        "F",
+                        "F♯",
+                        "G",
+                        "G♯",
+                        "A",
+                        "A♯",
+                        "B"
+                    ];
+                    slashBass =
+                        typeof bassNote === "number"
+                            ? pitchNames[bassPc]
+                            : String(bassNote).replace(/-?\d+$/, "");
                 }
             }
         }
